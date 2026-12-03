@@ -458,14 +458,12 @@ class ParametrizingString(text_type):
             # handle these values, even if emitting utf8-encoded text, where
             # these bytes would otherwise be illegal utf8 start bytes.
             parametrized = tparm(self.encode('latin1'), *args).decode('latin1')
-            return (parametrized if self._normal is None else
-                    FormattingString(parametrized, self._normal))
         except curses.error:
             # Catch "must call (at least) setupterm() first" errors, as when
             # running simply `nosetests` (without progressive) on nose-
             # progressive. Perhaps the terminal has gone away between calling
             # tigetstr and calling tparm.
-            return u''
+            parametrized = u''
         except TypeError:
             # If the first non-int (i.e. incorrect) arg was a string, suggest
             # something intelligent:
@@ -478,6 +476,8 @@ class ParametrizingString(text_type):
                 # Somebody passed a non-string; I don't feel confident
                 # guessing what they were trying to do.
                 raise
+        return (parametrized if self._normal is None else
+                FormattingString(parametrized, self._normal))
 
 
 class FormattingString(text_type):
