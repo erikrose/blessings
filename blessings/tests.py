@@ -11,6 +11,7 @@ xterm-256color exists.
 """
 from curses import tigetstr, tparm
 from functools import partial
+from subprocess import check_call
 import sys
 
 import pytest
@@ -170,9 +171,15 @@ def test_callable_numeric_colors():
 
 def test_null_callable_numeric_colors():
     """``color(n)`` should be a no-op on null terminals."""
-    t = TestTerminal(stream=StringIO())
-    eq_(t.color(5)('smoo'), 'smoo')
-    eq_(t.on_color(6)('smoo'), 'smoo')
+    # Other tests initialize curses for the whole process.
+    check_call([sys.executable, '-c', '''
+from blessings import Terminal
+from six import StringIO
+
+terminal = Terminal(stream=StringIO())
+assert terminal.color(5)('smoo') == 'smoo'
+assert terminal.on_color(6)('smoo') == 'smoo'
+'''])
 
 
 def test_naked_color_cap():
