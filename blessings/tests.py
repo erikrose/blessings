@@ -78,6 +78,30 @@ def test_height_and_width():
     assert isinstance(t.width, int)
 
 
+@pytest.mark.parametrize(('lines', 'columns', 'expected'), [
+    ('24', '80', (24, 80)),
+    ('invalid', '80', (None, 80)),
+    ('24', 'invalid', (24, None)),
+    (None, '80', (None, 80)),
+    ('24', None, (24, None)),
+    (None, None, (None, None)),
+])
+def test_height_and_width_environment_fallback(monkeypatch, lines, columns,
+                                               expected):
+    def unavailable(*args):
+        raise IOError('not a terminal')
+
+    monkeypatch.setattr('blessings.ioctl', unavailable)
+    for name, value in [('LINES', lines), ('COLUMNS', columns)]:
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+
+    terminal = Terminal(stream=StringIO())
+    assert (terminal.height, terminal.width) == expected
+
+
 def test_stream_attr():
     """Make sure Terminal exposes a ``stream`` attribute that defaults to
     something sane."""

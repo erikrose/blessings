@@ -218,8 +218,8 @@ class Terminal(object):
         """Return a tuple of (terminal height, terminal width).
 
         Start by trying TIOCGWINSZ (Terminal I/O-Control: Get Window Size),
-        falling back to environment variables (LINES, COLUMNS), and returning
-        (None, None) if those are unavailable or invalid.
+        falling back to environment variables (LINES, COLUMNS) and returning
+        None for each dimension whose variable is unavailable or invalid.
 
         """
         # tigetnum('lines') and tigetnum('cols') update only if we call
@@ -233,10 +233,13 @@ class Terminal(object):
                 # as when when stdout is piped to another program, fe. tee(1),
                 # these ioctls will raise IOError
                 pass
-        try:
-            return int(environ.get('LINES')), int(environ.get('COLUMNS'))
-        except TypeError:
-            return None, None
+        def env_dimension(name):
+            try:
+                return int(environ.get(name))
+            except (TypeError, ValueError):
+                return None
+
+        return env_dimension('LINES'), env_dimension('COLUMNS')
 
     @contextmanager
     def location(self, x=None, y=None):
